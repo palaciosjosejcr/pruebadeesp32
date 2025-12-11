@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Control de Temperatura ESP32</title>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body>
+  <h1>Control de Temperatura</h1>
+
+  <h2>Temperaturas</h2>
+  <div id="listaSensores"></div>
+
+  <canvas id="grafico" width="400" height="200"></canvas>
+
+  <h2>Control de LEDs</h2>
+  <button onclick="setLED('rojo','on')">Encender LED Rojo</button>
+  <button onclick="setLED('rojo','off')">Apagar LED Rojo</button>
+  <br /><br />
+  <button onclick="setLED('verde','on')">Encender LED Verde</button>
+  <button onclick="setLED('verde','off')">Apagar LED Verde</button>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGwBBAw5GEVPhOMHJtUWyM84sxw9_cQcg",
+      authDomain: "control-de-temperatura-e-c7ec4.firebaseapp.com",
+      databaseURL: "https://control-de-temperatura-e-c7ec4-default-rtdb.firebaseio.com",
+      projectId: "control-de-temperatura-e-c7ec4",
+      storageBucket: "control-de-temperatura-e-c7ec4.firebasestorage.app",
+      messagingSenderId: "338948841814",
+      appId: "1:338948841814:web:aaeee38586d1c4c30636f7",
+      measurementId: "G-MB7TNC7EZF"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const lista = document.getElementById("listaSensores");
+    const ctx = document.getElementById("grafico").getContext("2d");
+
+    let chart = new Chart(ctx, {
+      type: "line",
+      data: { labels: [], datasets: [{ label: "Temperatura", data: [] }] }
+    });
+
+    db.ref("sensores").on("value", snap => {
+      const data = snap.val();
+      lista.innerHTML = "";
+
+      const labels = [];
+      const temps = [];
+
+      for (let id in data) {
+        const temp = data[id].temperatura;
+        lista.innerHTML += `<p><b>${id}</b>: ${temp} °C</p>`;
+        labels.push(id);
+        temps.push(temp);
+      }
+
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = temps;
+      chart.update();
+    });
+
+    function setLED(color, estado) {
+      db.ref("leds/" + color).set(estado);
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
